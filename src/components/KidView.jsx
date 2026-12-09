@@ -54,8 +54,9 @@ export default function KidView({ chores, entries, checks, schedule, readingLogs
   }
 
   // Chores for selected day
-  const isOptionalDay = schedule.optionalDays.includes(selectedDay);
   const assignedIds = schedule.days[selectedDay] || [];
+  // Free-pick mode only applies to an optional day with nothing assigned
+  const isOptionalDay = schedule.optionalDays.includes(selectedDay) && assignedIds.length === 0;
 
   function toggleExpanded(choreId) {
     setExpanded(prev => {

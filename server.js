@@ -328,8 +328,9 @@ app.post('/api/entries', (req, res) => {
 
   const weekday = weekdayOf(date);
   const assigned = assignedFor(weekday);
-  const optional = optionalDays().includes(weekday);
-  if (!assigned.includes(chore.id) && !optional) {
+  // Any chore is allowed only on an optional day with no assigned chores
+  const freePick = optionalDays().includes(weekday) && !assigned.length;
+  if (!assigned.includes(chore.id) && !freePick) {
     return res.status(400).json({ error: "That chore isn't on today's list" });
   }
   if (db.prepare('SELECT 1 FROM entries WHERE date=? AND chore_id=?').get(date, chore.id)) {
