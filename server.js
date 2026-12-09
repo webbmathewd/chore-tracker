@@ -42,164 +42,59 @@ db.exec(`
 `);
 
 const DEFAULT_CHORES = [
-  { id: 'mow-lawn', name: 'Mow the lawn', value: 20, cat: 'big', checklist: [
-    'Clear the yard of any toys, sticks, or debris',
-    'Check that the mower has enough gas',
-    'Mow in straight overlapping rows across the whole yard',
-    'Edge along sidewalks and the driveway',
-    'Blow or sweep clippings off all walkways',
-  ]},
-  { id: 'deep-clean-kitchen', name: 'Deep clean the kitchen', value: 20, cat: 'big', checklist: [
-    'Clear and wipe down all countertops',
-    'Clean the stovetop and oven exterior',
-    'Wipe down all appliances (microwave, toaster, coffee maker)',
-    'Clean the sink and faucet',
-    'Wipe down cabinet fronts',
-    'Sweep and mop the floor',
-    'Empty and wipe out the trash can',
-  ]},
-  { id: 'scoop-poop', name: 'Scoop dog poop', value: 5, cat: 'medium', checklist: [
+  { id: 'scoop-poop', name: 'Scoop dog poop', value: 10, cat: 'medium', checklist: [
     'Grab bags and scooper',
     'Check the entire yard for waste',
     'Bag all waste and dispose in outdoor trash',
     'Wash hands thoroughly',
   ]},
-  { id: 'clean-upstairs-bath', name: 'Clean upstairs bathroom', value: 5, cat: 'medium', checklist: [
-    'Scrub the toilet bowl, then wipe seat, lid, and base',
+  { id: 'vacuum-stairs', name: 'Vacuum / clean stairs and landings', value: 10, cat: 'medium', checklist: [
+    'Get the vacuum and any attachments needed',
+    'Vacuum each step from top to bottom',
+    'Vacuum all landings',
+    'Use attachment to get edges and corners',
+    'Put vacuum away',
+  ]},
+  { id: 'clean-main-floor', name: 'Clean main floor', value: 10, cat: 'medium', checklist: [
+    'Pick up and put away anything left on the floor',
+    'Sweep or vacuum all main floor areas',
+    'Mop hard floor surfaces',
+    'Wipe down any visible baseboards or scuffs',
+    'Let floor dry before walking on it',
+  ]},
+  { id: 'clean-kitchen', name: 'Clean kitchen', value: 10, cat: 'medium', checklist: [
+    'Load all dirty dishes into the dishwasher and start it',
+    'Hand wash any dishes that can\'t go in the dishwasher',
+    'Clear and wipe down all countertops',
+    'Wipe down the stovetop',
+    'Wipe down all appliances (microwave, toaster, coffee maker)',
     'Clean the sink and faucet',
-    'Wipe down the mirror',
-    'Wipe down countertops',
+    'Wipe down cabinet fronts',
     'Sweep and mop the floor',
-    'Empty the trash',
+    'Empty and reline the trash can',
   ]},
-  { id: 'laundry-load', name: 'Do a load of laundry', value: 5, cat: 'medium', checklist: [
-    'Sort clothes by color',
-    'Add detergent and start the washer',
-    'Move clothes to the dryer when the cycle finishes',
-    'Fold and put away all clean clothes',
+  { id: 'unload-dishwasher', name: 'Unload the dishwasher', value: 10, cat: 'medium', checklist: [
+    'Check that dishes are fully clean and dry',
+    'Put away all plates and bowls',
+    'Put away all cups and glasses',
+    'Put away all silverware',
+    'Put away any pots, pans, or other items',
   ]},
-  { id: 'handwash-dishes', name: 'Hand wash dishes in the sink', value: 5, cat: 'medium', checklist: [
-    'Scrape food off all dishes',
-    'Fill the sink with hot soapy water',
-    'Wash dishes and glasses first, then pots and pans',
-    'Rinse each item thoroughly',
-    'Dry and put everything away',
-    'Wipe down the sink when done',
-  ]},
-  { id: 'weed-yard', name: 'Weed / yard work', value: 5, cat: 'medium', checklist: [
-    'Put on gloves',
-    'Pull weeds by the root throughout yard and garden beds',
-    'Dispose of weeds in yard waste bag',
-    'Tidy any other overgrowth or loose debris',
-  ]},
-  { id: 'sweep-laundry-room', name: 'Sweep / mop the laundry room', value: 5, cat: 'medium', checklist: [
-    'Move any items off the floor',
-    'Sweep all dust and debris',
-    'Fill bucket with mop water',
-    'Mop the entire floor',
-    'Let dry before replacing items',
-  ]},
-  { id: 'wipe-appliances', name: 'Wipe down all kitchen appliances', value: 5, cat: 'medium', checklist: [
-    'Wipe microwave inside and out',
-    'Clean toaster / toaster oven and empty crumb tray',
-    'Wipe down coffee maker and other countertop appliances',
-    'Wipe exterior of refrigerator',
-    'Wipe exterior of dishwasher',
-  ]},
-  { id: 'dust-living-room', name: 'Dust all surfaces in the living room', value: 5, cat: 'medium', checklist: [
-    'Dust ceiling fan blades',
-    'Dust all shelves and flat surfaces',
-    'Wipe down electronics (TV, consoles, etc.)',
-    'Wipe down picture frames',
-    'Dust baseboards',
-    'Fluff and straighten couch cushions',
-  ]},
-  { id: 'clean-porch', name: 'Clean the back porch / patio', value: 5, cat: 'medium', checklist: [
-    'Move all furniture and items off the porch',
-    'Sweep all dirt and debris',
-    'Wipe down furniture',
-    'Shake out any outdoor rugs',
-    'Replace everything neatly',
-  ]},
-  { id: 'trash-cans', name: 'Take out all trash cans throughout the house', value: 5, cat: 'medium', checklist: [
-    'Collect trash bags from every room (bedrooms, bathrooms, office)',
-    'Replace liners in every can',
-    'Bring all bags out to the outdoor trash bin',
-  ]},
-  { id: 'wipe-tables', name: 'Clear and wipe down all tables on the main floor', value: 5, cat: 'medium', checklist: [
-    'Clear all items off each table',
-    'Wipe down every table surface thoroughly',
+  { id: 'clear-tables', name: 'Clear off and wipe down tables', value: 10, cat: 'medium', checklist: [
+    'Clear all items off every table on the main floor',
+    'Wipe down each table surface thoroughly',
     'Wipe down chairs and seat backs',
     'Replace items neatly',
   ]},
-  { id: 'his-bathroom', name: 'Clean his bathroom (toilet + sink)', value: 2, cat: 'small', checklist: [
-    'Scrub the toilet bowl',
-    'Wipe down the toilet seat, lid, and base',
-    'Clean the sink and faucet',
-    'Rinse everything down',
-  ]},
-  { id: 'his-room', name: 'Clean his room', value: 2, cat: 'small', checklist: [
-    'Make the bed',
-    'Pick up all clothes off the floor and put them away',
-    'Put away anything else that is out of place',
-    'Vacuum or sweep the floor',
-    'Empty the trash',
-  ]},
-  { id: 'litter-box', name: 'Clean the litter box', value: 2, cat: 'small', checklist: [
-    'Scoop all clumps and waste into a bag',
-    'Tie and dispose of the bag in the trash',
-    'Add fresh litter if needed',
-    'Wipe down the exterior of the box',
-    'Wash hands thoroughly',
-  ]},
-  { id: 'load-dishwasher', name: 'Load the dishwasher', value: 2, cat: 'small', checklist: [
-    'Scrape food off all dishes',
-    'Load plates and bowls in the bottom rack',
-    'Load cups and glasses in the top rack',
-    'Add dishwasher detergent',
-    'Start the dishwasher',
-  ]},
-  { id: 'wipe-counters', name: 'Wipe down kitchen counters', value: 2, cat: 'small', checklist: [
-    'Clear all items off the counters',
-    'Spray with cleaner',
-    'Wipe down all counter surfaces',
-    'Replace items neatly',
-  ]},
-  { id: 'sweep-front-porch', name: 'Sweep the front porch / entryway', value: 2, cat: 'small', checklist: [
-    'Remove doormats',
-    'Sweep dirt and debris off the porch',
-    'Sweep the entryway floor inside',
-    'Shake out and replace doormats',
-  ]},
-  { id: 'wipe-stovetop', name: 'Wipe down the stovetop', value: 2, cat: 'small', checklist: [
-    'Remove grates or burner covers',
-    'Spray with cleaner and let sit for a minute',
-    'Scrub all food residue off',
-    'Wipe clean and dry',
-    'Replace grates or burner covers',
-  ]},
-  { id: 'sort-laundry', name: 'Collect and sort laundry into hampers', value: 2, cat: 'small', checklist: [
-    'Go through all rooms collecting dirty clothes',
-    'Check under beds and in closets',
-    'Sort into hampers by color (lights and darks)',
-  ]},
 ];
 
-// Migrate: add checklist column if missing
+const parseChore = c => ({ ...c, checklist: JSON.parse(c.checklist || '[]') });
+
+// Schema migration: add checklist column if missing
 const choreColumns = db.prepare('PRAGMA table_info(chores)').all().map(c => c.name);
 if (!choreColumns.includes('checklist')) {
   db.exec("ALTER TABLE chores ADD COLUMN checklist TEXT NOT NULL DEFAULT '[]'");
 }
-
-if (db.prepare('SELECT COUNT(*) as c FROM chores').get().c === 0) {
-  const ins = db.prepare('INSERT INTO chores (id, name, value, cat, checklist) VALUES (?, ?, ?, ?, ?)');
-  DEFAULT_CHORES.forEach(c => ins.run(c.id, c.name, c.value, c.cat, JSON.stringify(c.checklist)));
-}
-
-// Migrate: seed checklists for any default chore that still has an empty one
-const updateChecklist = db.prepare('UPDATE chores SET checklist=? WHERE id=? AND checklist=?');
-DEFAULT_CHORES.forEach(c => updateChecklist.run(JSON.stringify(c.checklist), c.id, '[]'));
-const parseChore = c => ({ ...c, checklist: JSON.parse(c.checklist || '[]') });
 
 // ── Auth ──────────────────────────────────────────
 // The PIN is stored only as a salted scrypt hash and is verified on the server.
@@ -290,6 +185,105 @@ app.post('/api/auth/change-pin', requireAdmin, (req, res) => {
   res.json({ ok: true });
 });
 
+// ── Weekly schedule ───────────────────────────────
+// Each weekday (1=Mon … 7=Sun) can have a fixed set of assigned chores.
+// Optional days have no set: he can pick any chores, up to the daily pay.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS reading_logs (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    date         TEXT    NOT NULL,
+    start_page   INTEGER NOT NULL,
+    end_page     INTEGER NOT NULL,
+    synopsis     TEXT    NOT NULL,
+    submitted_at TEXT    NOT NULL
+  );
+`);
+
+db.exec(`
+  CREATE TABLE IF NOT EXISTS schedule (
+    weekday  INTEGER NOT NULL,
+    chore_id TEXT    NOT NULL,
+    position INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (weekday, chore_id)
+  );
+`);
+
+const DEFAULT_SCHEDULE = {
+  1: ['scoop-poop'],
+  2: ['vacuum-stairs'],
+  3: ['clean-main-floor'],
+  4: ['clean-kitchen'],
+  5: ['unload-dishwasher', 'clear-tables'],
+};
+
+// Bump this number whenever DEFAULT_CHORES or DEFAULT_SCHEDULE changes.
+// On next startup the server will wipe chores + schedule and re-seed from the new defaults.
+const CHORES_VERSION = 3;
+
+const DEFAULT_SETTINGS = { dailyPay: '10', optionalDays: '4' };
+
+for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
+  db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)').run(key, value);
+}
+
+{
+  const stored = Number(db.prepare("SELECT value FROM settings WHERE key='choreVersion'").get()?.value || 0);
+  if (stored !== CHORES_VERSION) {
+    db.exec('DELETE FROM chores; DELETE FROM schedule;');
+    const ins = db.prepare('INSERT INTO chores (id, name, value, cat, checklist) VALUES (?, ?, ?, ?, ?)');
+    DEFAULT_CHORES.forEach(c => ins.run(c.id, c.name, c.value, c.cat, JSON.stringify(c.checklist)));
+    const seed = db.prepare('INSERT INTO schedule (weekday, chore_id, position) VALUES (?, ?, ?)');
+    for (const [day, ids] of Object.entries(DEFAULT_SCHEDULE)) {
+      ids.forEach((id, i) => seed.run(Number(day), id, i));
+    }
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('choreVersion', ?)").run(String(CHORES_VERSION));
+  }
+}
+
+const getSetting = key => db.prepare('SELECT value FROM settings WHERE key=?').get(key)?.value;
+const dailyPay = () => Number(getSetting('dailyPay') || 10);
+const optionalDays = () => (getSetting('optionalDays') || '').split(',').filter(Boolean).map(Number);
+
+function weekdayOf(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const day = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return day === 0 ? 7 : day;
+}
+
+const assignedFor = weekday =>
+  db.prepare('SELECT chore_id FROM schedule WHERE weekday=? ORDER BY position').all(weekday).map(r => r.chore_id);
+
+app.get('/api/schedule', (req, res) => {
+  const days = {};
+  for (let d = 1; d <= 7; d++) {
+    const ids = assignedFor(d);
+    if (ids.length) days[d] = ids;
+  }
+  res.json({ days, optionalDays: optionalDays(), dailyPay: dailyPay() });
+});
+
+app.put('/api/schedule/:weekday', requireAdmin, (req, res) => {
+  const weekday = Number(req.params.weekday);
+  const ids = req.body?.choreIds;
+  if (!(weekday >= 1 && weekday <= 7) || !Array.isArray(ids)) {
+    return res.status(400).json({ error: 'weekday 1-7 and choreIds[] required' });
+  }
+  const known = new Set(db.prepare('SELECT id FROM chores').all().map(r => r.id));
+  const unknown = ids.filter(id => !known.has(id));
+  if (unknown.length) return res.status(400).json({ error: `Unknown chores: ${unknown.join(', ')}` });
+  db.exec('BEGIN');
+  try {
+    db.prepare('DELETE FROM schedule WHERE weekday=?').run(weekday);
+    const ins = db.prepare('INSERT INTO schedule (weekday, chore_id, position) VALUES (?, ?, ?)');
+    [...new Set(ids)].forEach((id, i) => ins.run(weekday, id, i));
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+  res.json({ weekday, choreIds: assignedFor(weekday) });
+});
+
 // ── Chores ────────────────────────────────────────
 app.get('/api/chores', (req, res) => {
   res.json(db.prepare('SELECT * FROM chores ORDER BY cat, name').all().map(parseChore));
@@ -311,6 +305,7 @@ app.put('/api/chores/:id', requireAdmin, (req, res) => {
 
 app.delete('/api/chores/:id', requireAdmin, (req, res) => {
   db.prepare('DELETE FROM chores WHERE id=?').run(req.params.id);
+  db.prepare('DELETE FROM schedule WHERE chore_id=?').run(req.params.id);
   res.json({ ok: true });
 });
 
@@ -319,12 +314,39 @@ app.get('/api/entries', (req, res) => {
   res.json(db.prepare('SELECT * FROM entries ORDER BY submitted_at DESC').all());
 });
 
+// The server decides what can be submitted: today's assigned chores, or any chore
+// up to the daily pay on an optional day. Name and value come from the chore record.
 app.post('/api/entries', (req, res) => {
-  const { date, chore_id, chore_name, value, cat, submitted_at } = req.body;
+  const { date, chore_id } = req.body || {};
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return res.status(400).json({ error: 'Invalid date' });
+  // Allow for the tablet and server being in different time zones
+  if (Math.abs(Date.parse(`${date}T12:00:00Z`) - Date.now()) > 36 * 60 * 60 * 1000) {
+    return res.status(400).json({ error: 'Chores can only be submitted for today' });
+  }
+  const chore = db.prepare('SELECT * FROM chores WHERE id=?').get(chore_id);
+  if (!chore) return res.status(404).json({ error: 'Unknown chore' });
+
+  const weekday = weekdayOf(date);
+  const assigned = assignedFor(weekday);
+  const optional = optionalDays().includes(weekday);
+  if (!assigned.includes(chore.id) && !optional) {
+    return res.status(400).json({ error: "That chore isn't on today's list" });
+  }
+  if (db.prepare('SELECT 1 FROM entries WHERE date=? AND chore_id=?').get(date, chore.id)) {
+    return res.status(409).json({ error: 'Already submitted today' });
+  }
+  if (!assigned.length) {
+    const committed = db.prepare("SELECT COALESCE(SUM(value), 0) AS t FROM entries WHERE date=? AND status != 'rejected'").get(date).t;
+    if (committed + chore.value > dailyPay()) {
+      return res.status(400).json({ error: `That would go over today's $${dailyPay()}` });
+    }
+  }
+
+  const submitted_at = new Date().toISOString();
   const result = db.prepare(
     "INSERT INTO entries (date, chore_id, chore_name, value, cat, status, submitted_at) VALUES (?, ?, ?, ?, ?, 'pending', ?)"
-  ).run(date, chore_id, chore_name, value, cat, submitted_at);
-  res.json({ id: result.lastInsertRowid, date, chore_id, chore_name, value, cat, status: 'pending', submitted_at });
+  ).run(date, chore.id, chore.name, chore.value, chore.cat, submitted_at);
+  res.json({ id: Number(result.lastInsertRowid), date, chore_id: chore.id, chore_name: chore.name, value: chore.value, cat: chore.cat, status: 'pending', submitted_at });
 });
 
 app.put('/api/entries/:id', requireAdmin, (req, res) => {
@@ -338,6 +360,24 @@ app.delete('/api/entries', requireAdmin, (req, res) => {
   const placeholders = dates.map(() => '?').join(',');
   db.prepare(`DELETE FROM entries WHERE date IN (${placeholders})`).run(...dates);
   res.json({ ok: true });
+});
+
+// ── Reading Logs ──────────────────────────────────
+app.get('/api/reading-logs', (req, res) => {
+  res.json(db.prepare('SELECT * FROM reading_logs ORDER BY submitted_at DESC').all());
+});
+
+app.post('/api/reading-logs', (req, res) => {
+  const { date, start_page, end_page, synopsis } = req.body || {};
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return res.status(400).json({ error: 'Invalid date' });
+  if (!Number.isInteger(start_page) || start_page < 1) return res.status(400).json({ error: 'Invalid start page' });
+  if (!Number.isInteger(end_page) || end_page < start_page) return res.status(400).json({ error: 'End page must be at least the start page' });
+  if (!synopsis?.trim()) return res.status(400).json({ error: 'Synopsis is required' });
+  const submitted_at = new Date().toISOString();
+  const result = db.prepare(
+    'INSERT INTO reading_logs (date, start_page, end_page, synopsis, submitted_at) VALUES (?, ?, ?, ?, ?)'
+  ).run(date, start_page, end_page, synopsis.trim(), submitted_at);
+  res.json({ id: Number(result.lastInsertRowid), date, start_page, end_page, synopsis: synopsis.trim(), submitted_at });
 });
 
 // ── Checklist Checks ──────────────────────────────

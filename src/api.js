@@ -122,6 +122,33 @@ export async function uncheckItem(chore_id, item_index) {
   });
 }
 
+// ── Schedule ──────────────────────────────────────
+export async function fetchSchedule() {
+  return fetch(`${BASE}/schedule`).then(r => r.json());
+}
+
+export async function updateSchedule(weekday, choreIds) {
+  const res = await adminFetch(`${BASE}/schedule/${weekday}`, {
+    method: 'PUT',
+    headers: JSON_HEADERS,
+    body: JSON.stringify({ choreIds }),
+  });
+  return res.json();
+}
+
+// ── Reading logs ──────────────────────────────────
+export async function fetchReadingLogs() {
+  return fetch(`${BASE}/reading-logs`).then(r => r.json());
+}
+
+export async function createReadingLog(entry) {
+  return fetch(`${BASE}/reading-logs`, {
+    method: 'POST',
+    headers: JSON_HEADERS,
+    body: JSON.stringify(entry),
+  }).then(r => r.json());
+}
+
 // ── Settings ──────────────────────────────────────
 export async function fetchSettings() {
   return fetch(`${BASE}/settings`).then(r => r.json());

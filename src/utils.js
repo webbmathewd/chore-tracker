@@ -1,4 +1,8 @@
-export const DAILY_MAX = 20;
+export function weekdayOf(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const day = new Date(y, m - 1, d).getDay();
+  return day === 0 ? 7 : day;
+}
 
 export function todayStr() {
   const d = new Date();

@@ -70,6 +70,10 @@ body {
 .week-total-row { display: flex; justify-content: space-between; align-items: center; }
 .week-total-label { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; }
 .week-total-value { font-size: 1rem; font-weight: 700; color: var(--approved); }
+.earnings-summary { display: flex; justify-content: space-around; }
+.earnings-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.earnings-label { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; }
+.earnings-amount { font-size: 1.1rem; font-weight: 700; color: var(--approved); }
 .progress-bar {
   height: 8px;
   background: var(--border);
@@ -94,27 +98,88 @@ body {
 .vg-banner.locked   { background: rgba(239,68,68,.1);  color: #f87171;         border: 1px solid rgba(239,68,68,.2); }
 .vg-banner.pending-approval { background: rgba(245,158,11,.1); color: var(--pending); border: 1px solid rgba(245,158,11,.2); }
 
-/* ── WEEK STRIP ── */
-#weekStrip {
-  display: flex;
-  gap: 6px;
-  padding: 0 16px;
-  margin-bottom: 16px;
-}
-.day-pill {
-  flex: 1;
-  text-align: center;
+/* ── EXPECTATIONS ── */
+#expectations {
+  margin: 12px 16px 0;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 8px 4px;
+  border-radius: var(--radius);
+  padding: 14px 16px;
 }
-.day-pill.today { border-color: var(--medium); }
-.day-pill .day-name { font-size: .65rem; color: var(--muted); text-transform: uppercase; }
-.day-pill .day-earned { font-size: .85rem; font-weight: 700; margin-top: 2px; }
-.day-pill .day-earned.zero { color: var(--muted); }
-.day-pill .day-earned.partial { color: var(--pending); }
-.day-pill .day-earned.full { color: var(--approved); }
+.expectations-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.expectations-title {
+  font-size: .7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .9px;
+  color: var(--muted);
+}
+.reading-log-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: .78rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 20px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color .15s, color .15s;
+}
+.reading-log-btn:hover { border-color: var(--medium); color: var(--medium); }
+.reading-log-btn.done { border-color: var(--approved); color: var(--approved); }
+.expectations-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.expectations-list li {
+  font-size: .88rem;
+  color: var(--text);
+  padding-left: 14px;
+  position: relative;
+  line-height: 1.4;
+}
+.expectations-list li::before {
+  content: '—';
+  position: absolute;
+  left: 0;
+  color: var(--muted);
+}
+
+/* ── DAY TABS ── */
+#dayTabs {
+  display: flex;
+  margin: 0 16px;
+  border-bottom: 1px solid var(--border);
+}
+.day-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px 9px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition: color .15s, border-color .15s;
+}
+.day-tab.today .tab-day { color: var(--text); }
+.day-tab.selected { border-bottom-color: var(--medium); color: var(--text); }
+.tab-day { font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; }
+.tab-earned { font-size: .85rem; font-weight: 700; }
+.tab-earned.approved { color: var(--approved); }
+.tab-earned.pending { color: var(--pending); }
 
 /* ── CHORE LIST ── */
 .section-header {
@@ -216,6 +281,92 @@ body {
   margin-bottom: 10px;
 }
 .chore-modal-input:focus { border-color: var(--medium); }
+
+/* ── READING LOG (parent) ── */
+.reading-log-list { display: flex; flex-direction: column; gap: 8px; }
+.reading-log-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+.reading-log-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.reading-log-date { font-size: .85rem; font-weight: 600; }
+.reading-log-pages { font-size: .78rem; color: var(--muted); }
+.reading-log-synopsis { font-size: .88rem; color: var(--text); line-height: 1.5; }
+.show-more-btn {
+  display: block;
+  margin: 10px auto 0;
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: .8rem;
+  padding: 6px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+}
+.show-more-btn:hover { border-color: var(--text); color: var(--text); }
+
+/* ── READING MODAL ── */
+.reading-modal { max-width: 460px; }
+.reading-pages-row { display: flex; gap: 12px; margin-bottom: 6px; }
+.reading-page-field { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.reading-page-label { font-size: .75rem; color: var(--muted); font-weight: 600; }
+.reading-page-field .chore-modal-input { margin-bottom: 0; }
+.reading-pages-count {
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--approved);
+  margin-bottom: 10px;
+}
+.reading-hints {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+.reading-hints-label {
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .8px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.reading-hints-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.reading-hints-list li {
+  font-size: .82rem;
+  color: var(--text);
+  padding-left: 12px;
+  position: relative;
+}
+.reading-hints-list li::before { content: '→'; position: absolute; left: 0; color: var(--muted); }
+.reading-synopsis-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: .95rem;
+  padding: 10px 12px;
+  border-radius: 8px;
+  outline: none;
+  resize: vertical;
+  font-family: inherit;
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+.reading-synopsis-input:focus { border-color: var(--medium); }
 
 /* ── PARENT VIEW ── */
 #parentView { display: none; }
@@ -379,6 +530,102 @@ body {
   border-radius: 6px;
   cursor: pointer;
 }
+
+/* ── SCHEDULE EDITOR ── */
+.schedule-editor {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 20px;
+  align-items: start;
+}
+.schedule-days-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.schedule-day-lane {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  min-height: 68px;
+  transition: border-color .15s, background .15s;
+}
+.schedule-day-lane.is-over {
+  border-color: var(--medium);
+  background: rgba(59,130,246,.06);
+}
+.schedule-day-label {
+  font-size: .7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .9px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.schedule-day-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 28px;
+  align-items: center;
+}
+.schedule-empty-hint {
+  font-size: .8rem;
+  color: var(--border);
+  font-style: italic;
+}
+.schedule-chore-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 4px 4px 10px;
+  border-radius: 20px;
+  font-size: .78rem;
+  font-weight: 600;
+}
+.chip-remove {
+  background: none;
+  border: none;
+  color: inherit;
+  opacity: .45;
+  cursor: pointer;
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 0 4px;
+}
+.chip-remove:hover { opacity: 1; }
+
+.schedule-chore-cloud {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+}
+.cloud-group { margin-bottom: 16px; }
+.cloud-group:last-child { margin-bottom: 0; }
+.cloud-group-label {
+  font-size: .7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .9px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.cloud-group-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chore-cloud-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: .82rem;
+  font-weight: 600;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.cloud-btn-value { opacity: .55; font-size: .75rem; }
 
 /* ── CHORE DRAWER (kid view) ── */
 .chore-card-wrapper {

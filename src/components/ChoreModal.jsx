@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 
 export default function ChoreModal({ chore, onSave, onClose }) {
   const [name, setName] = useState(chore?.name || '');
-  const [value, setValue] = useState(chore?.value || '');
+  const value = chore?.value ?? 5;
   const [cat, setCat] = useState(chore?.cat || 'medium');
   const [checklist, setChecklist] = useState(chore?.checklist || []);
   const [newItem, setNewItem] = useState('');
@@ -28,9 +28,7 @@ export default function ChoreModal({ chore, onSave, onClose }) {
 
   function handleSave() {
     if (!name.trim()) { setError('Name is required'); return; }
-    const v = parseInt(value, 10);
-    if (!v || v < 1) { setError('Enter a valid dollar amount'); return; }
-    onSave({ name: name.trim(), value: v, cat, checklist });
+    onSave({ name: name.trim(), value, cat, checklist });
   }
 
   return (
@@ -46,15 +44,6 @@ export default function ChoreModal({ chore, onSave, onClose }) {
           value={name}
           onChange={e => setName(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && handleSave()}
-        />
-        <input
-          type="number"
-          className="chore-modal-input"
-          placeholder="Dollar value (e.g. 5)"
-          min={1}
-          max={999}
-          value={value}
-          onChange={e => setValue(e.target.value)}
         />
         <select className="chore-modal-input" value={cat} onChange={e => setCat(e.target.value)}>
           <option value="big">Big Task</option>

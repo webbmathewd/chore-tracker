@@ -1,6 +1,41 @@
 import { useState } from 'react';
 import ChoreModal from './ChoreModal';
+import ScheduleEditor from './ScheduleEditor';
 import { todayStr, weekDates, formatDate, approvedTotal, pendingTotal } from '../utils';
+
+const PAGE_SIZE = 10;
+
+function ReadingLogSection({ readingLogs, formatDate }) {
+  const [showAll, setShowAll] = useState(false);
+  const visible = showAll ? readingLogs : readingLogs.slice(0, PAGE_SIZE);
+  return (
+    <div className="parent-section">
+      <h2 className="section-title">Reading Log</h2>
+      {readingLogs.length === 0 ? (
+        <div className="empty-state">No reading logged yet</div>
+      ) : (
+        <>
+          <div className="reading-log-list">
+            {visible.map(log => (
+              <div key={log.id} className="reading-log-card">
+                <div className="reading-log-header">
+                  <span className="reading-log-date">{formatDate(log.date)}</span>
+                  <span className="reading-log-pages">pp. {log.start_page}–{log.end_page} · {log.end_page - log.start_page + 1} pages</span>
+                </div>
+                <p className="reading-log-synopsis">{log.synopsis}</p>
+              </div>
+            ))}
+          </div>
+          {readingLogs.length > PAGE_SIZE && (
+            <button className="show-more-btn" onClick={() => setShowAll(v => !v)}>
+              {showAll ? 'Show less' : `Show all ${readingLogs.length} entries`}
+            </button>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
 
 function checklistProgress(choreId, chore, checks, today) {
   if (!chore?.checklist?.length) return null;
@@ -8,7 +43,7 @@ function checklistProgress(choreId, chore, checks, today) {
   return { done, total: chore.checklist.length };
 }
 
-export default function ParentView({ chores, entries, checks, onResolveEntry, onSaveChore, onDeleteChore, onSavePin, onResetWeek, onBack }) {
+export default function ParentView({ chores, entries, checks, schedule, readingLogs, onResolveEntry, onSaveChore, onDeleteChore, onSavePin, onResetWeek, onSaveSchedule, onBack }) {
   const today = todayStr();
   const [choreModal, setChoreModal] = useState(null); // null | {} (add) | { chore } (edit)
   const [pinFormOpen, setPinFormOpen] = useState(false);
@@ -95,6 +130,15 @@ export default function ParentView({ chores, entries, checks, onResolveEntry, on
         })}
       </div>
 
+      {/* Reading Log */}
+      <ReadingLogSection readingLogs={readingLogs} formatDate={formatDate} />
+
+      {/* Weekly Schedule */}
+      <div className="parent-section">
+        <h2 className="section-title">Weekly Schedule</h2>
+        <ScheduleEditor chores={chores} schedule={schedule} onSaveDay={onSaveSchedule} />
+      </div>
+
       {/* Week Earnings */}
       <div className="parent-section">
         <h2 className="section-title">This Week's Earnings</h2>
@@ -136,7 +180,6 @@ export default function ParentView({ chores, entries, checks, onResolveEntry, on
               {group.map(c => (
                 <div key={c.id} className="manage-chore-row">
                   <span className="manage-chore-name">{c.name}</span>
-                  <span className="manage-chore-val">${c.value}</span>
                   <button className="manage-btn edit" onClick={() => setChoreModal({ chore: c })}>Edit</button>
                   <button className="manage-btn del" onClick={() => handleDeleteChore(c.id)}>Delete</button>
                 </div>

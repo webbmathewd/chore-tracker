@@ -11,18 +11,24 @@ export default function App() {
   const [chores, setChores] = useState([]);
   const [entries, setEntries] = useState([]);
   const [checks, setChecks] = useState([]);
+  const [schedule, setSchedule] = useState({ days: {}, optionalDays: [], dailyPay: 10 });
+  const [readingLogs, setReadingLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const pollRef = useRef(null);
 
   const loadAll = useCallback(async () => {
-    const [c, e, ch] = await Promise.all([
+    const [c, e, ch, sc, rl] = await Promise.all([
       api.fetchChores(),
       api.fetchEntries(),
       api.fetchChecklistChecks(),
+      api.fetchSchedule(),
+      api.fetchReadingLogs(),
     ]);
     setChores(c);
     setEntries(e);
     setChecks(ch);
+    setSchedule(sc);
+    setReadingLogs(rl);
     setLoading(false);
   }, []);
 
@@ -90,6 +96,16 @@ export default function App() {
     await api.changePin(currentPin, newPin); // throws with a readable message on failure
   }
 
+  async function handleLogReading(entry) {
+    await api.createReadingLog({ ...entry, date: todayStr() });
+    setReadingLogs(await api.fetchReadingLogs());
+  }
+
+  async function handleSaveSchedule(weekday, choreIds) {
+    await api.updateSchedule(weekday, choreIds);
+    setSchedule(await api.fetchSchedule());
+  }
+
   async function handleExitParent() {
     await api.logout();
     setView('kid');
@@ -115,8 +131,11 @@ export default function App() {
           chores={chores}
           entries={entries}
           checks={checks}
+          schedule={schedule}
+          readingLogs={readingLogs}
           onSubmitChore={handleSubmitChore}
           onToggleCheck={handleToggleCheck}
+          onLogReading={handleLogReading}
           onParentBtn={() => setPinModalOpen(true)}
         />
       )}
@@ -125,11 +144,14 @@ export default function App() {
           chores={chores}
           entries={entries}
           checks={checks}
+          schedule={schedule}
+          readingLogs={readingLogs}
           onResolveEntry={handleResolveEntry}
           onSaveChore={handleSaveChore}
           onDeleteChore={handleDeleteChore}
           onSavePin={handleSavePin}
           onResetWeek={handleResetWeek}
+          onSaveSchedule={handleSaveSchedule}
           onBack={handleExitParent}
         />
       )}
