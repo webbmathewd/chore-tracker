@@ -2,6 +2,7 @@ import express from 'express';
 import Database from 'better-sqlite3';
 import cors from 'cors';
 import path from 'path';
+import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -198,32 +199,117 @@ if (db.prepare('SELECT COUNT(*) as c FROM chores').get().c === 0) {
 // Migrate: seed checklists for any default chore that still has an empty one
 const updateChecklist = db.prepare('UPDATE chores SET checklist=? WHERE id=? AND checklist=?');
 DEFAULT_CHORES.forEach(c => updateChecklist.run(JSON.stringify(c.checklist), c.id, '[]'));
-if (!db.prepare("SELECT 1 FROM settings WHERE key='parentPin'").get()) {
-  db.prepare("INSERT INTO settings (key, value) VALUES ('parentPin', '1234')").run();
+const parseChore = c => ({ ...c, checklist: JSON.parse(c.checklist || '[]') });
+
+// ── Auth ──────────────────────────────────────────
+// The PIN is stored only as a salted scrypt hash and is verified on the server.
+// Logging in returns a random session token that must accompany every admin request.
+function hashPin(pin) {
+  const salt = crypto.randomBytes(16);
+  const hash = crypto.scryptSync(pin, salt, 32);
+  return `${salt.toString('hex')}:${hash.toString('hex')}`;
 }
 
-const parseChore = c => ({ ...c, checklist: JSON.parse(c.checklist || '[]') });
+function verifyPin(pin, stored) {
+  const [saltHex, hashHex] = stored.split(':');
+  const expected = Buffer.from(hashHex, 'hex');
+  const actual = crypto.scryptSync(pin, Buffer.from(saltHex, 'hex'), 32);
+  return crypto.timingSafeEqual(expected, actual);
+}
+
+const getPinHash = () => db.prepare("SELECT value FROM settings WHERE key='parentPinHash'").get()?.value;
+const setPinHash = pin =>
+  db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('parentPinHash', ?)").run(hashPin(pin));
+
+// Migrate: convert a legacy plaintext PIN to a hash, or seed the default PIN
+if (!getPinHash()) {
+  const legacy = db.prepare("SELECT value FROM settings WHERE key='parentPin'").get();
+  setPinHash(legacy ? legacy.value : '1234');
+}
+db.prepare("DELETE FROM settings WHERE key='parentPin'").run();
+
+const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
+const sessions = new Map(); // token -> expiry timestamp
+const attempts = new Map(); // ip -> { count, lockedUntil }
+const MAX_ATTEMPTS = 5;
+const LOCKOUT_MS = 60 * 1000;
+
+function tokenFrom(req) {
+  return (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+}
+
+function requireAdmin(req, res, next) {
+  const token = tokenFrom(req);
+  const expires = sessions.get(token);
+  if (!expires || expires < Date.now()) {
+    sessions.delete(token);
+    return res.status(401).json({ error: 'Not authorized' });
+  }
+  next();
+}
+
+app.post('/api/auth/login', (req, res) => {
+  const state = attempts.get(req.ip) || { count: 0, lockedUntil: 0 };
+  if (Date.now() < state.lockedUntil) {
+    return res.status(429).json({ error: 'Too many attempts. Try again in a minute.' });
+  }
+  const pin = String(req.body?.pin ?? '');
+  if (verifyPin(pin, getPinHash())) {
+    attempts.delete(req.ip);
+    const token = crypto.randomBytes(32).toString('hex');
+    sessions.set(token, Date.now() + SESSION_TTL_MS);
+    return res.json({ token });
+  }
+  state.count += 1;
+  if (state.count >= MAX_ATTEMPTS) {
+    state.count = 0;
+    state.lockedUntil = Date.now() + LOCKOUT_MS;
+  }
+  attempts.set(req.ip, state);
+  res.status(401).json({ error: 'Incorrect PIN' });
+});
+
+app.post('/api/auth/logout', requireAdmin, (req, res) => {
+  sessions.delete(tokenFrom(req));
+  res.json({ ok: true });
+});
+
+app.post('/api/auth/change-pin', requireAdmin, (req, res) => {
+  const currentPin = String(req.body?.currentPin ?? '');
+  const newPin = String(req.body?.newPin ?? '');
+  if (!verifyPin(currentPin, getPinHash())) {
+    // 403, not 401: the session is still valid, so the client shouldn't log out
+    return res.status(403).json({ error: 'Current PIN is incorrect' });
+  }
+  if (!/^\d{4,6}$/.test(newPin)) {
+    return res.status(400).json({ error: 'PIN must be 4-6 digits' });
+  }
+  setPinHash(newPin);
+  const keep = tokenFrom(req);
+  for (const t of sessions.keys()) if (t !== keep) sessions.delete(t);
+  res.json({ ok: true });
+});
 
 // ── Chores ────────────────────────────────────────
 app.get('/api/chores', (req, res) => {
   res.json(db.prepare('SELECT * FROM chores ORDER BY cat, name').all().map(parseChore));
 });
 
-app.post('/api/chores', (req, res) => {
+app.post('/api/chores', requireAdmin, (req, res) => {
   const { id, name, value, cat, checklist = [] } = req.body;
   const cl = JSON.stringify(checklist);
   db.prepare('INSERT INTO chores (id, name, value, cat, checklist) VALUES (?, ?, ?, ?, ?)').run(id, name, value, cat, cl);
   res.json({ id, name, value, cat, checklist });
 });
 
-app.put('/api/chores/:id', (req, res) => {
+app.put('/api/chores/:id', requireAdmin, (req, res) => {
   const { name, value, cat, checklist = [] } = req.body;
   const cl = JSON.stringify(checklist);
   db.prepare('UPDATE chores SET name=?, value=?, cat=?, checklist=? WHERE id=?').run(name, value, cat, cl, req.params.id);
   res.json({ id: req.params.id, name, value, cat, checklist });
 });
 
-app.delete('/api/chores/:id', (req, res) => {
+app.delete('/api/chores/:id', requireAdmin, (req, res) => {
   db.prepare('DELETE FROM chores WHERE id=?').run(req.params.id);
   res.json({ ok: true });
 });
@@ -241,12 +327,12 @@ app.post('/api/entries', (req, res) => {
   res.json({ id: result.lastInsertRowid, date, chore_id, chore_name, value, cat, status: 'pending', submitted_at });
 });
 
-app.put('/api/entries/:id', (req, res) => {
+app.put('/api/entries/:id', requireAdmin, (req, res) => {
   db.prepare('UPDATE entries SET status=? WHERE id=?').run(req.body.status, req.params.id);
   res.json({ ok: true });
 });
 
-app.delete('/api/entries', (req, res) => {
+app.delete('/api/entries', requireAdmin, (req, res) => {
   const dates = (req.query.dates || '').split(',').filter(Boolean);
   if (!dates.length) return res.status(400).json({ error: 'dates required' });
   const placeholders = dates.map(() => '?').join(',');
@@ -273,12 +359,15 @@ app.delete('/api/checklist-checks', (req, res) => {
 });
 
 // ── Settings ───────────────────────────────────────
+const isSecretKey = key => key.toLowerCase().startsWith('parentpin');
+
 app.get('/api/settings', (req, res) => {
-  const rows = db.prepare('SELECT key, value FROM settings').all();
+  const rows = db.prepare('SELECT key, value FROM settings').all().filter(r => !isSecretKey(r.key));
   res.json(Object.fromEntries(rows.map(r => [r.key, r.value])));
 });
 
-app.put('/api/settings/:key', (req, res) => {
+app.put('/api/settings/:key', requireAdmin, (req, res) => {
+  if (isSecretKey(req.params.key)) return res.status(400).json({ error: 'Use /api/auth/change-pin' });
   db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run(req.params.key, req.body.value);
   res.json({ ok: true });
 });

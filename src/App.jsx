@@ -11,21 +11,18 @@ export default function App() {
   const [chores, setChores] = useState([]);
   const [entries, setEntries] = useState([]);
   const [checks, setChecks] = useState([]);
-  const [settings, setSettings] = useState({ parentPin: '1234' });
   const [loading, setLoading] = useState(true);
   const pollRef = useRef(null);
 
   const loadAll = useCallback(async () => {
-    const [c, e, ch, s] = await Promise.all([
+    const [c, e, ch] = await Promise.all([
       api.fetchChores(),
       api.fetchEntries(),
       api.fetchChecklistChecks(),
-      api.fetchSettings(),
     ]);
     setChores(c);
     setEntries(e);
     setChecks(ch);
-    setSettings(s);
     setLoading(false);
   }, []);
 
@@ -36,6 +33,11 @@ export default function App() {
   }, []);
 
   useEffect(() => { loadAll(); }, [loadAll]);
+
+  // If the server rejects the admin session (expired or PIN changed elsewhere), return to the kid view
+  useEffect(() => {
+    api.setUnauthorizedHandler(() => setView('kid'));
+  }, []);
 
   useEffect(() => {
     if (view === 'parent') {
@@ -84,9 +86,13 @@ export default function App() {
     setChores(await api.fetchChores());
   }
 
-  async function handleSavePin(pin) {
-    await api.updateSetting('parentPin', pin);
-    setSettings(s => ({ ...s, parentPin: pin }));
+  async function handleSavePin(currentPin, newPin) {
+    await api.changePin(currentPin, newPin); // throws with a readable message on failure
+  }
+
+  async function handleExitParent() {
+    await api.logout();
+    setView('kid');
   }
 
   async function handleResetWeek() {
@@ -124,12 +130,11 @@ export default function App() {
           onDeleteChore={handleDeleteChore}
           onSavePin={handleSavePin}
           onResetWeek={handleResetWeek}
-          onBack={() => setView('kid')}
+          onBack={handleExitParent}
         />
       )}
       {pinModalOpen && (
         <PinModal
-          parentPin={settings.parentPin}
           onSuccess={() => { setPinModalOpen(false); setView('parent'); }}
           onCancel={() => setPinModalOpen(false)}
         />

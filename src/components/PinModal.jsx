@@ -1,19 +1,25 @@
 import { useState, useEffect, useRef } from 'react';
+import * as api from '../api';
 
-export default function PinModal({ parentPin, onSuccess, onCancel }) {
+export default function PinModal({ onSuccess, onCancel }) {
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
   const inputRef = useRef(null);
 
   useEffect(() => {
     setTimeout(() => inputRef.current?.focus(), 100);
   }, []);
 
-  function handleSubmit() {
-    if (pin === parentPin) {
+  async function handleSubmit() {
+    if (busy || !pin) return;
+    setBusy(true);
+    const result = await api.login(pin);
+    setBusy(false);
+    if (result.ok) {
       onSuccess();
     } else {
-      setError('Incorrect PIN');
+      setError(result.error);
       setPin('');
       inputRef.current?.focus();
     }

@@ -12,6 +12,7 @@ export default function ParentView({ chores, entries, checks, onResolveEntry, on
   const today = todayStr();
   const [choreModal, setChoreModal] = useState(null); // null | {} (add) | { chore } (edit)
   const [pinFormOpen, setPinFormOpen] = useState(false);
+  const [currentPin, setCurrentPin] = useState('');
   const [newPin, setNewPin] = useState('');
   const [confirmPin, setConfirmPin] = useState('');
   const [pinError, setPinError] = useState('');
@@ -34,12 +35,21 @@ export default function ParentView({ chores, entries, checks, onResolveEntry, on
     return { d, i, a, p };
   });
 
-  function handleSavePin() {
-    if (!newPin || newPin.length < 4) { setPinError('PIN must be at least 4 digits'); return; }
-    if (newPin !== confirmPin) { setPinError('PINs do not match'); return; }
-    onSavePin(newPin);
+  function resetPinForm() {
     setPinFormOpen(false);
-    setNewPin(''); setConfirmPin(''); setPinError('');
+    setCurrentPin(''); setNewPin(''); setConfirmPin(''); setPinError('');
+  }
+
+  async function handleSavePin() {
+    if (!currentPin) { setPinError('Enter your current PIN'); return; }
+    if (!/^\d{4,6}$/.test(newPin)) { setPinError('PIN must be 4-6 digits'); return; }
+    if (newPin !== confirmPin) { setPinError('PINs do not match'); return; }
+    try {
+      await onSavePin(currentPin, newPin);
+      resetPinForm();
+    } catch (err) {
+      setPinError(err.message);
+    }
   }
 
   function handleResetWeek() {
@@ -143,12 +153,14 @@ export default function ParentView({ chores, entries, checks, onResolveEntry, on
           <div className="settings-row">
             <div>
               <div className="settings-label">Change PIN</div>
-              <div className="settings-sub">Current PIN used to access this dashboard</div>
+              <div className="settings-sub">4-6 digit PIN used to access this dashboard</div>
             </div>
             <button className="settings-action" onClick={() => setPinFormOpen(f => !f)}>Change</button>
           </div>
           {pinFormOpen && (
             <div className="change-pin-form open">
+              <input type="password" inputMode="numeric" maxLength={6} placeholder="Current PIN"
+                value={currentPin} onChange={e => setCurrentPin(e.target.value)} />
               <input type="password" inputMode="numeric" maxLength={6} placeholder="New PIN"
                 value={newPin} onChange={e => setNewPin(e.target.value)} />
               <input type="password" inputMode="numeric" maxLength={6} placeholder="Confirm PIN"
@@ -156,7 +168,7 @@ export default function ParentView({ chores, entries, checks, onResolveEntry, on
               <div className="modal-error">{pinError}</div>
               <div className="btn-row">
                 <button className="btn btn-primary" onClick={handleSavePin}>Save</button>
-                <button className="btn btn-ghost" onClick={() => { setPinFormOpen(false); setNewPin(''); setConfirmPin(''); setPinError(''); }}>Cancel</button>
+                <button className="btn btn-ghost" onClick={resetPinForm}>Cancel</button>
               </div>
             </div>
           )}
